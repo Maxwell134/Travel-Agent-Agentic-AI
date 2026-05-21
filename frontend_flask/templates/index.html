@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Advisor AI - Multi-Agent Travel Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="16" fill="url(#gradient)"/>
+                        <path d="M16 8L20 14H12L16 8Z" fill="white"/>
+                        <circle cx="16" cy="20" r="4" fill="white"/>
+                    </svg>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#667eea"/>
+                            <stop offset="100%" stop-color="#764ba2"/>
+                        </linearGradient>
+                    </defs>
+                </div>
+                <h1>Trip Advisor AI</h1>
+                <p>Multi-Agent Travel Assistant</p>
+            </div>
+
+            <div class="agents-section">
+                <h3>AI Agents</h3>
+                <div id="agentsList" class="agents-list">
+                    <!-- Agents will be loaded here -->
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="clearChatBtn" class="clear-btn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M8.5 2h3a.5.5 0 0 1 .5.5V3h4v2H4V3h4v-.5A.5.5 0 0 1 8.5 2z"/>
+                        <path d="M5 6h10l-1 12H6L5 6z"/>
+                    </svg>
+                    Clear Chat
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-content">
+            <div class="chat-header">
+                <div class="selected-agent-info">
+                    <div class="agent-avatar" id="selectedAgentAvatar">🎯</div>
+                    <div>
+                        <h2 id="selectedAgentName">Master Coordinator</h2>
+                        <p id="selectedAgentDesc">Routes your queries to specialist agents</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-message">
+                    <div class="welcome-icon">✨</div>
+                    <h2>Welcome to Trip Advisor AI!</h2>
+                    <p>I'm your intelligent travel assistant powered by 6 specialized AI agents.</p>
+                    <p>Ask me about destinations, create itineraries, get budget advice, and more!</p>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Ask about destinations, hotels, activities, budget..."
+                        rows="1"
+                    ></textarea>
+                    <button id="sendBtn" class="send-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

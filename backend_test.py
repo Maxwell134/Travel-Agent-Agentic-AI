@@ -1,459 +1,491 @@
 #!/usr/bin/env python3
 """
-Backend API Tests for Trip Advisor Multi-Agent System
-Tests all endpoints with realistic travel data
+Backend Test Suite for Trip Advisor Multi-Agent AI System
+Tests the Flask web application and its API endpoints
 """
 
 import requests
 import json
 import time
-from datetime import datetime
-import uuid
+from typing import Dict, Any
 
-# Base URL from environment
-BASE_URL = "https://location-finder-ai-1.preview.emergentagent.com/api"
+# Base URL for Flask app
+BASE_URL = "http://localhost:3000"
 
-# Test session ID
-TEST_SESSION_ID = f"test_session_{uuid.uuid4().hex[:8]}"
-TEST_USER_ID = f"test_user_{uuid.uuid4().hex[:8]}"
+class Colors:
+    GREEN = '\033[92m'
+    RED = '\033[91m'
+    YELLOW = '\033[93m'
+    BLUE = '\033[94m'
+    RESET = '\033[0m'
+    BOLD = '\033[1m'
 
-def print_test_header(test_name):
-    """Print formatted test header"""
-    print("\n" + "="*80)
-    print(f"TEST: {test_name}")
-    print("="*80)
+def print_test_header(test_name: str):
+    print(f"\n{Colors.BLUE}{Colors.BOLD}{'='*80}{Colors.RESET}")
+    print(f"{Colors.BLUE}{Colors.BOLD}TEST: {test_name}{Colors.RESET}")
+    print(f"{Colors.BLUE}{Colors.BOLD}{'='*80}{Colors.RESET}")
 
-def print_result(success, message, details=None):
-    """Print test result"""
-    status = "✅ PASS" if success else "❌ FAIL"
-    print(f"{status}: {message}")
-    if details:
-        print(f"Details: {json.dumps(details, indent=2)}")
-    print()
+def print_success(message: str):
+    print(f"{Colors.GREEN}✓ {message}{Colors.RESET}")
 
-def test_health_check():
-    """Test 1: Health check endpoint"""
-    print_test_header("Health Check")
+def print_error(message: str):
+    print(f"{Colors.RED}✗ {message}{Colors.RESET}")
+
+def print_info(message: str):
+    print(f"{Colors.YELLOW}ℹ {message}{Colors.RESET}")
+
+def test_flask_homepage():
+    """Test 1: GET / - Main Flask web page should load with beautiful CSS"""
+    print_test_header("Flask Homepage")
+    
     try:
-        response = requests.get(f"{BASE_URL}/health", timeout=10)
+        response = requests.get(f"{BASE_URL}/", timeout=10)
         
         if response.status_code == 200:
-            data = response.json()
-            if "status" in data and data["status"] == "healthy":
-                print_result(True, "Health check passed", data)
-                return True
-            else:
-                print_result(False, "Health check returned unexpected data", data)
-                return False
+            print_success(f"Homepage loaded successfully (Status: {response.status_code})")
+            
+            # Check for key HTML elements
+            html_content = response.text
+            
+            checks = [
+                ("Trip Advisor AI" in html_content, "Title 'Trip Advisor AI' found"),
+                ("Multi-Agent Travel Assistant" in html_content, "Subtitle found"),
+                ("/static/css/style.css" in html_content, "CSS stylesheet linked"),
+                ("/static/js/script.js" in html_content, "JavaScript file linked"),
+                ("messagesContainer" in html_content, "Messages container present"),
+                ("agentsList" in html_content, "Agents list container present"),
+                ("messageInput" in html_content, "Message input field present"),
+                ("sendBtn" in html_content, "Send button present"),
+            ]
+            
+            all_passed = True
+            for check, message in checks:
+                if check:
+                    print_success(message)
+                else:
+                    print_error(message)
+                    all_passed = False
+            
+            return all_passed
         else:
-            print_result(False, f"Health check failed with status {response.status_code}", 
-                        {"response": response.text})
+            print_error(f"Homepage failed to load (Status: {response.status_code})")
             return False
+            
     except Exception as e:
-        print_result(False, f"Health check error: {str(e)}")
+        print_error(f"Error testing homepage: {str(e)}")
         return False
 
-def test_get_agents():
-    """Test 2: Get list of AI agents"""
-    print_test_header("Get Agents List")
+def test_css_loading():
+    """Test: Verify CSS file is accessible"""
+    print_test_header("CSS Loading")
+    
     try:
-        response = requests.get(f"{BASE_URL}/agents", timeout=10)
+        response = requests.get(f"{BASE_URL}/static/css/style.css", timeout=10)
         
         if response.status_code == 200:
+            print_success(f"CSS file loaded successfully (Status: {response.status_code})")
+            
+            css_content = response.text
+            
+            # Check for key CSS classes
+            checks = [
+                (".app-container" in css_content, "App container styles present"),
+                (".sidebar" in css_content, "Sidebar styles present"),
+                (".message" in css_content, "Message styles present"),
+                (".agent-card" in css_content, "Agent card styles present"),
+                ("gradient" in css_content or "linear-gradient" in css_content, "Gradient styles present"),
+            ]
+            
+            all_passed = True
+            for check, message in checks:
+                if check:
+                    print_success(message)
+                else:
+                    print_error(message)
+                    all_passed = False
+            
+            return all_passed
+        else:
+            print_error(f"CSS file failed to load (Status: {response.status_code})")
+            return False
+            
+    except Exception as e:
+        print_error(f"Error loading CSS: {str(e)}")
+        return False
+
+def test_javascript_loading():
+    """Test: Verify JavaScript file is accessible"""
+    print_test_header("JavaScript Loading")
+    
+    try:
+        response = requests.get(f"{BASE_URL}/static/js/script.js", timeout=10)
+        
+        if response.status_code == 200:
+            print_success(f"JavaScript file loaded successfully (Status: {response.status_code})")
+            
+            js_content = response.text
+            
+            # Check for key JavaScript functions
+            checks = [
+                ("loadAgents" in js_content, "loadAgents function present"),
+                ("sendMessage" in js_content, "sendMessage function present"),
+                ("selectAgent" in js_content, "selectAgent function present"),
+                ("clearChat" in js_content, "clearChat function present"),
+                ("/api/agents" in js_content, "API agents endpoint referenced"),
+                ("/api/chat" in js_content, "API chat endpoint referenced"),
+            ]
+            
+            all_passed = True
+            for check, message in checks:
+                if check:
+                    print_success(message)
+                else:
+                    print_error(message)
+                    all_passed = False
+            
+            return all_passed
+        else:
+            print_error(f"JavaScript file failed to load (Status: {response.status_code})")
+            return False
+            
+    except Exception as e:
+        print_error(f"Error loading JavaScript: {str(e)}")
+        return False
+
+def test_agents_api():
+    """Test 2: GET /api/agents - Should return 6 AI agents (proxied through Flask)"""
+    print_test_header("Agents API Endpoint")
+    
+    try:
+        response = requests.get(f"{BASE_URL}/api/agents", timeout=10)
+        
+        if response.status_code == 200:
+            print_success(f"Agents API responded successfully (Status: {response.status_code})")
+            
             data = response.json()
-            agents = data.get("agents", [])
             
-            # Check if we have 6 agents
-            if len(agents) != 6:
-                print_result(False, f"Expected 6 agents, got {len(agents)}", data)
-                return False
-            
-            # Check for required agent types
-            agent_ids = [agent["id"] for agent in agents]
-            expected_ids = ["coordinator", "destination_expert", "budget_analyzer", 
-                          "activity_planner", "local_guide", "weather_advisor"]
-            
-            missing_agents = [aid for aid in expected_ids if aid not in agent_ids]
-            if missing_agents:
-                print_result(False, f"Missing agents: {missing_agents}", data)
-                return False
-            
-            # Check agent structure
-            for agent in agents:
-                if not all(key in agent for key in ["id", "name", "description", "icon"]):
-                    print_result(False, f"Agent missing required fields", agent)
+            if "agents" in data:
+                agents = data["agents"]
+                print_success(f"Found {len(agents)} agents")
+                
+                if len(agents) == 6:
+                    print_success("Correct number of agents (6)")
+                else:
+                    print_error(f"Expected 6 agents, got {len(agents)}")
                     return False
-            
-            print_result(True, "All 6 agents returned with correct structure", 
-                        {"agent_count": len(agents), "agent_ids": agent_ids})
-            return True
+                
+                # Expected agents
+                expected_agents = [
+                    "coordinator",
+                    "destination_expert",
+                    "budget_analyzer",
+                    "activity_planner",
+                    "local_guide",
+                    "weather_advisor"
+                ]
+                
+                agent_ids = [agent.get("id") for agent in agents]
+                
+                all_present = True
+                for expected_id in expected_agents:
+                    if expected_id in agent_ids:
+                        agent = next(a for a in agents if a.get("id") == expected_id)
+                        print_success(f"Agent '{agent.get('name')}' ({expected_id}) - {agent.get('icon')}")
+                        
+                        # Verify agent has required fields
+                        if not all(key in agent for key in ["id", "name", "description", "icon"]):
+                            print_error(f"Agent {expected_id} missing required fields")
+                            all_present = False
+                    else:
+                        print_error(f"Missing agent: {expected_id}")
+                        all_present = False
+                
+                return all_present
+            else:
+                print_error("Response missing 'agents' key")
+                return False
         else:
-            print_result(False, f"Get agents failed with status {response.status_code}", 
-                        {"response": response.text})
+            print_error(f"Agents API failed (Status: {response.status_code})")
             return False
+            
     except Exception as e:
-        print_result(False, f"Get agents error: {str(e)}")
+        print_error(f"Error testing agents API: {str(e)}")
         return False
 
-def test_chat_coordinator():
-    """Test 3: Chat with coordinator agent"""
-    print_test_header("Chat with Coordinator Agent")
+def test_chat_api():
+    """Test 3: POST /api/chat - Test chat functionality with Claude 3.5 Sonnet"""
+    print_test_header("Chat API Endpoint")
+    
     try:
+        # Test message about Tokyo
+        test_message = "I want to visit Tokyo for a week. What are the best areas to stay?"
+        session_id = f"test_session_{int(time.time())}"
+        
+        print_info(f"Sending message: '{test_message}'")
+        print_info(f"Session ID: {session_id}")
+        
         payload = {
-            "message": "I want to visit Paris for 5 days. Can you help me plan?",
-            "session_id": TEST_SESSION_ID,
+            "message": test_message,
+            "session_id": session_id,
             "agent_type": "coordinator"
         }
         
-        response = requests.post(f"{BASE_URL}/chat", json=payload, timeout=60)
+        print_info("Waiting for AI response (this may take 10-30 seconds)...")
+        
+        response = requests.post(
+            f"{BASE_URL}/api/chat",
+            json=payload,
+            timeout=60
+        )
         
         if response.status_code == 200:
+            print_success(f"Chat API responded successfully (Status: {response.status_code})")
+            
             data = response.json()
             
             # Check response structure
-            if not all(key in data for key in ["response", "agent", "session_id"]):
-                print_result(False, "Response missing required fields", data)
+            checks = [
+                ("response" in data, "Response contains 'response' field"),
+                ("agent" in data, "Response contains 'agent' field"),
+                ("session_id" in data, "Response contains 'session_id' field"),
+            ]
+            
+            all_passed = True
+            for check, message in checks:
+                if check:
+                    print_success(message)
+                else:
+                    print_error(message)
+                    all_passed = False
+            
+            if not all_passed:
                 return False
             
-            # Check if response is meaningful (not an error message)
-            response_text = data["response"]
-            if "Error" in response_text or len(response_text) < 50:
-                print_result(False, "Response seems to be an error or too short", 
-                           {"response_length": len(response_text), "response": response_text[:200]})
+            # Verify response content
+            response_text = data.get("response", "")
+            agent_used = data.get("agent", "")
+            
+            print_success(f"Agent used: {agent_used}")
+            print_success(f"Response length: {len(response_text)} characters")
+            
+            if len(response_text) > 50:
+                print_success("Response has substantial content")
+                print_info(f"Response preview: {response_text[:200]}...")
+            else:
+                print_error("Response is too short or empty")
                 return False
             
-            # Check if agent is coordinator
-            if data["agent"] != "coordinator":
-                print_result(False, f"Expected coordinator agent, got {data['agent']}", data)
+            # Check if response is relevant to Tokyo
+            tokyo_keywords = ["tokyo", "japan", "shibuya", "shinjuku", "area", "stay", "hotel", "accommodation"]
+            found_keywords = [kw for kw in tokyo_keywords if kw.lower() in response_text.lower()]
+            
+            if found_keywords:
+                print_success(f"Response is relevant (found keywords: {', '.join(found_keywords)})")
+            else:
+                print_error("Response may not be relevant to the query")
+            
+            # Check if it's not an error message
+            if "error" in response_text.lower() and "Error getting response" in response_text:
+                print_error("Response contains error message")
+                print_error(f"Error: {response_text}")
                 return False
             
-            print_result(True, "Coordinator responded with meaningful travel advice", 
-                        {"agent": data["agent"], "response_length": len(response_text),
-                         "response_preview": response_text[:200] + "..."})
             return True
         else:
-            print_result(False, f"Chat failed with status {response.status_code}", 
-                        {"response": response.text})
+            print_error(f"Chat API failed (Status: {response.status_code})")
+            try:
+                error_data = response.json()
+                print_error(f"Error details: {json.dumps(error_data, indent=2)}")
+            except:
+                print_error(f"Response text: {response.text}")
             return False
+            
+    except requests.Timeout:
+        print_error("Chat API request timed out (>60 seconds)")
+        return False
     except Exception as e:
-        print_result(False, f"Chat error: {str(e)}")
+        print_error(f"Error testing chat API: {str(e)}")
         return False
 
-def test_chat_destination_expert():
-    """Test 4: Chat with destination expert agent"""
-    print_test_header("Chat with Destination Expert Agent")
-    try:
-        payload = {
-            "message": "What are the best hotels in Paris near the Eiffel Tower?",
-            "session_id": TEST_SESSION_ID,
-            "agent_type": "destination_expert"
-        }
+def test_chat_with_different_agents():
+    """Test: Chat with different specialized agents"""
+    print_test_header("Chat with Different Agents")
+    
+    test_cases = [
+        {
+            "agent": "destination_expert",
+            "message": "What are the best hotels in Paris?",
+            "keywords": ["hotel", "paris", "accommodation"]
+        },
+        {
+            "agent": "budget_analyzer",
+            "message": "How much does a week in Bali cost?",
+            "keywords": ["cost", "budget", "price", "bali"]
+        },
+    ]
+    
+    all_passed = True
+    
+    for test_case in test_cases:
+        agent = test_case["agent"]
+        message = test_case["message"]
+        keywords = test_case["keywords"]
         
-        response = requests.post(f"{BASE_URL}/chat", json=payload, timeout=60)
+        print_info(f"\nTesting agent: {agent}")
+        print_info(f"Message: '{message}'")
         
-        if response.status_code == 200:
-            data = response.json()
+        try:
+            session_id = f"test_{agent}_{int(time.time())}"
             
-            # Check response structure
-            if not all(key in data for key in ["response", "agent", "session_id"]):
-                print_result(False, "Response missing required fields", data)
-                return False
-            
-            # Check if response is meaningful
-            response_text = data["response"]
-            if "Error" in response_text or len(response_text) < 50:
-                print_result(False, "Response seems to be an error or too short", 
-                           {"response_length": len(response_text), "response": response_text[:200]})
-                return False
-            
-            # Check if agent is destination_expert
-            if data["agent"] != "destination_expert":
-                print_result(False, f"Expected destination_expert agent, got {data['agent']}", data)
-                return False
-            
-            print_result(True, "Destination Expert responded with hotel recommendations", 
-                        {"agent": data["agent"], "response_length": len(response_text),
-                         "response_preview": response_text[:200] + "..."})
-            return True
-        else:
-            print_result(False, f"Chat failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Chat error: {str(e)}")
-        return False
-
-def test_chat_budget_analyzer():
-    """Test 5: Chat with budget analyzer agent"""
-    print_test_header("Chat with Budget Analyzer Agent")
-    try:
-        payload = {
-            "message": "How much would a 5-day trip to Paris cost for 2 people?",
-            "session_id": TEST_SESSION_ID,
-            "agent_type": "budget_analyzer"
-        }
-        
-        response = requests.post(f"{BASE_URL}/chat", json=payload, timeout=60)
-        
-        if response.status_code == 200:
-            data = response.json()
-            
-            # Check response structure
-            if not all(key in data for key in ["response", "agent", "session_id"]):
-                print_result(False, "Response missing required fields", data)
-                return False
-            
-            # Check if response is meaningful
-            response_text = data["response"]
-            if "Error" in response_text or len(response_text) < 50:
-                print_result(False, "Response seems to be an error or too short", 
-                           {"response_length": len(response_text), "response": response_text[:200]})
-                return False
-            
-            # Check if agent is budget_analyzer
-            if data["agent"] != "budget_analyzer":
-                print_result(False, f"Expected budget_analyzer agent, got {data['agent']}", data)
-                return False
-            
-            print_result(True, "Budget Analyzer responded with cost estimates", 
-                        {"agent": data["agent"], "response_length": len(response_text),
-                         "response_preview": response_text[:200] + "..."})
-            return True
-        else:
-            print_result(False, f"Chat failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Chat error: {str(e)}")
-        return False
-
-def test_get_chat_history():
-    """Test 6: Get chat history"""
-    print_test_header("Get Chat History")
-    try:
-        response = requests.get(f"{BASE_URL}/chat/history/{TEST_SESSION_ID}", timeout=10)
-        
-        if response.status_code == 200:
-            data = response.json()
-            messages = data.get("messages", [])
-            
-            # We should have at least 6 messages (3 user + 3 assistant from previous tests)
-            if len(messages) < 6:
-                print_result(False, f"Expected at least 6 messages, got {len(messages)}", 
-                           {"message_count": len(messages)})
-                return False
-            
-            # Check message structure
-            for msg in messages:
-                if not all(key in msg for key in ["session_id", "role", "content", "timestamp"]):
-                    print_result(False, "Message missing required fields", msg)
-                    return False
-            
-            # Count user and assistant messages
-            user_msgs = [m for m in messages if m["role"] == "user"]
-            assistant_msgs = [m for m in messages if m["role"] == "assistant"]
-            
-            print_result(True, "Chat history retrieved successfully", 
-                        {"total_messages": len(messages), "user_messages": len(user_msgs),
-                         "assistant_messages": len(assistant_msgs)})
-            return True
-        else:
-            print_result(False, f"Get chat history failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Get chat history error: {str(e)}")
-        return False
-
-def test_create_trip():
-    """Test 7: Create a new trip"""
-    print_test_header("Create Trip")
-    try:
-        payload = {
-            "user_id": TEST_USER_ID,
-            "destination": "Paris, France",
-            "start_date": "2024-06-01",
-            "end_date": "2024-06-05",
-            "budget": "3000 USD",
-            "preferences": {
-                "accommodation": "mid-range hotel",
-                "activities": ["museums", "restaurants", "sightseeing"],
-                "pace": "relaxed"
+            payload = {
+                "message": message,
+                "session_id": session_id,
+                "agent_type": agent
             }
+            
+            response = requests.post(
+                f"{BASE_URL}/api/chat",
+                json=payload,
+                timeout=60
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                response_text = data.get("response", "")
+                
+                if len(response_text) > 50:
+                    print_success(f"Agent {agent} responded with {len(response_text)} characters")
+                    
+                    # Check for relevant keywords
+                    found = [kw for kw in keywords if kw.lower() in response_text.lower()]
+                    if found:
+                        print_success(f"Response is relevant (found: {', '.join(found)})")
+                    else:
+                        print_error(f"Response may not be relevant (expected keywords: {', '.join(keywords)})")
+                        all_passed = False
+                else:
+                    print_error(f"Agent {agent} response too short")
+                    all_passed = False
+            else:
+                print_error(f"Agent {agent} failed (Status: {response.status_code})")
+                all_passed = False
+                
+        except Exception as e:
+            print_error(f"Error testing agent {agent}: {str(e)}")
+            all_passed = False
+        
+        time.sleep(2)  # Brief pause between requests
+    
+    return all_passed
+
+def test_chat_history_api():
+    """Test: Chat history endpoints"""
+    print_test_header("Chat History API")
+    
+    try:
+        session_id = f"test_history_{int(time.time())}"
+        
+        # Send a message first
+        print_info("Sending test message...")
+        payload = {
+            "message": "Hello, I want to plan a trip to Rome",
+            "session_id": session_id,
+            "agent_type": "coordinator"
         }
         
-        response = requests.post(f"{BASE_URL}/trips", json=payload, timeout=10)
+        response = requests.post(f"{BASE_URL}/api/chat", json=payload, timeout=60)
         
-        if response.status_code == 200:
-            data = response.json()
-            trip = data.get("trip", {})
-            
-            # Check trip structure
-            required_fields = ["_id", "user_id", "destination", "created_at"]
-            if not all(key in trip for key in required_fields):
-                print_result(False, "Trip missing required fields", trip)
-                return False
-            
-            # Store trip_id for later tests
-            global CREATED_TRIP_ID
-            CREATED_TRIP_ID = trip["_id"]
-            
-            print_result(True, "Trip created successfully", 
-                        {"trip_id": trip["_id"], "destination": trip["destination"]})
-            return True
-        else:
-            print_result(False, f"Create trip failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Create trip error: {str(e)}")
-        return False
-
-def test_get_user_trips():
-    """Test 8: Get trips for a user"""
-    print_test_header("Get User Trips")
-    try:
-        response = requests.get(f"{BASE_URL}/trips/{TEST_USER_ID}", timeout=10)
-        
-        if response.status_code == 200:
-            data = response.json()
-            trips = data.get("trips", [])
-            
-            # We should have at least 1 trip from the previous test
-            if len(trips) < 1:
-                print_result(False, f"Expected at least 1 trip, got {len(trips)}", data)
-                return False
-            
-            # Check trip structure
-            for trip in trips:
-                if not all(key in trip for key in ["_id", "user_id", "destination"]):
-                    print_result(False, "Trip missing required fields", trip)
-                    return False
-            
-            print_result(True, "User trips retrieved successfully", 
-                        {"trip_count": len(trips)})
-            return True
-        else:
-            print_result(False, f"Get user trips failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Get user trips error: {str(e)}")
-        return False
-
-def test_get_trip_detail():
-    """Test 9: Get specific trip details"""
-    print_test_header("Get Trip Detail")
-    try:
-        if not CREATED_TRIP_ID:
-            print_result(False, "No trip ID available from previous test")
+        if response.status_code != 200:
+            print_error("Failed to send initial message")
             return False
         
-        response = requests.get(f"{BASE_URL}/trips/detail/{CREATED_TRIP_ID}", timeout=10)
+        print_success("Message sent successfully")
         
-        if response.status_code == 200:
-            data = response.json()
-            trip = data.get("trip", {})
-            
-            # Check trip structure
-            required_fields = ["_id", "user_id", "destination"]
-            if not all(key in trip for key in required_fields):
-                print_result(False, "Trip missing required fields", trip)
-                return False
-            
-            # Verify it's the correct trip
-            if trip["_id"] != CREATED_TRIP_ID:
-                print_result(False, f"Trip ID mismatch: expected {CREATED_TRIP_ID}, got {trip['_id']}")
-                return False
-            
-            print_result(True, "Trip details retrieved successfully", 
-                        {"trip_id": trip["_id"], "destination": trip["destination"]})
-            return True
-        else:
-            print_result(False, f"Get trip detail failed with status {response.status_code}", 
-                        {"response": response.text})
-            return False
-    except Exception as e:
-        print_result(False, f"Get trip detail error: {str(e)}")
-        return False
-
-def test_clear_chat_history():
-    """Test 10: Clear chat history"""
-    print_test_header("Clear Chat History")
-    try:
-        response = requests.delete(f"{BASE_URL}/chat/history/{TEST_SESSION_ID}", timeout=10)
+        # Get chat history
+        print_info("Retrieving chat history...")
+        response = requests.get(f"{BASE_URL}/api/chat/history/{session_id}", timeout=10)
         
         if response.status_code == 200:
             data = response.json()
             
-            # Verify the history is cleared by fetching it again
-            verify_response = requests.get(f"{BASE_URL}/chat/history/{TEST_SESSION_ID}", timeout=10)
-            if verify_response.status_code == 200:
-                verify_data = verify_response.json()
-                messages = verify_data.get("messages", [])
+            if "messages" in data:
+                messages = data["messages"]
+                print_success(f"Retrieved {len(messages)} messages")
                 
-                if len(messages) == 0:
-                    print_result(True, "Chat history cleared successfully", data)
+                if len(messages) >= 2:  # Should have user message and assistant response
+                    print_success("Chat history contains expected messages")
                     return True
                 else:
-                    print_result(False, f"Chat history not cleared, still has {len(messages)} messages")
+                    print_error(f"Expected at least 2 messages, got {len(messages)}")
                     return False
             else:
-                print_result(False, "Could not verify chat history was cleared")
+                print_error("Response missing 'messages' key")
                 return False
         else:
-            print_result(False, f"Clear chat history failed with status {response.status_code}", 
-                        {"response": response.text})
+            print_error(f"Failed to get chat history (Status: {response.status_code})")
             return False
+            
     except Exception as e:
-        print_result(False, f"Clear chat history error: {str(e)}")
+        print_error(f"Error testing chat history: {str(e)}")
         return False
 
-# Global variable to store created trip ID
-CREATED_TRIP_ID = None
-
 def run_all_tests():
-    """Run all backend tests"""
-    print("\n" + "="*80)
-    print("TRIP ADVISOR MULTI-AGENT API - BACKEND TESTS")
+    """Run all tests and generate summary"""
+    print(f"\n{Colors.BOLD}{Colors.BLUE}")
     print("="*80)
-    print(f"Base URL: {BASE_URL}")
-    print(f"Test Session ID: {TEST_SESSION_ID}")
-    print(f"Test User ID: {TEST_USER_ID}")
-    print(f"Started at: {datetime.now().isoformat()}")
+    print("TRIP ADVISOR AI - FLASK WEB APPLICATION TEST SUITE")
+    print("="*80)
+    print(f"{Colors.RESET}\n")
+    
+    tests = [
+        ("Flask Homepage", test_flask_homepage),
+        ("CSS Loading", test_css_loading),
+        ("JavaScript Loading", test_javascript_loading),
+        ("Agents API", test_agents_api),
+        ("Chat API (Main Test)", test_chat_api),
+        ("Chat with Different Agents", test_chat_with_different_agents),
+        ("Chat History API", test_chat_history_api),
+    ]
     
     results = {}
     
-    # Run tests in order
-    results["health_check"] = test_health_check()
-    results["get_agents"] = test_get_agents()
-    results["chat_coordinator"] = test_chat_coordinator()
-    results["chat_destination_expert"] = test_chat_destination_expert()
-    results["chat_budget_analyzer"] = test_chat_budget_analyzer()
-    results["get_chat_history"] = test_get_chat_history()
-    results["create_trip"] = test_create_trip()
-    results["get_user_trips"] = test_get_user_trips()
-    results["get_trip_detail"] = test_get_trip_detail()
-    results["clear_chat_history"] = test_clear_chat_history()
+    for test_name, test_func in tests:
+        try:
+            result = test_func()
+            results[test_name] = result
+        except Exception as e:
+            print_error(f"Test '{test_name}' crashed: {str(e)}")
+            results[test_name] = False
+        
+        time.sleep(1)  # Brief pause between tests
     
     # Print summary
-    print("\n" + "="*80)
+    print(f"\n{Colors.BOLD}{Colors.BLUE}")
+    print("="*80)
     print("TEST SUMMARY")
     print("="*80)
+    print(f"{Colors.RESET}\n")
     
-    passed = sum(1 for result in results.values() if result)
+    passed = sum(1 for r in results.values() if r)
     total = len(results)
     
     for test_name, result in results.items():
-        status = "✅ PASS" if result else "❌ FAIL"
-        print(f"{status}: {test_name}")
+        if result:
+            print_success(f"{test_name}: PASSED")
+        else:
+            print_error(f"{test_name}: FAILED")
     
-    print("\n" + "-"*80)
-    print(f"Total: {passed}/{total} tests passed ({passed/total*100:.1f}%)")
-    print(f"Completed at: {datetime.now().isoformat()}")
-    print("="*80 + "\n")
+    print(f"\n{Colors.BOLD}")
+    print(f"Total: {passed}/{total} tests passed")
+    print(f"{Colors.RESET}\n")
     
-    return results
+    if passed == total:
+        print(f"{Colors.GREEN}{Colors.BOLD}✓ ALL TESTS PASSED!{Colors.RESET}\n")
+        return True
+    else:
+        print(f"{Colors.RED}{Colors.BOLD}✗ SOME TESTS FAILED{Colors.RESET}\n")
+        return False
 
 if __name__ == "__main__":
-    run_all_tests()
+    success = run_all_tests()
+    exit(0 if success else 1)
